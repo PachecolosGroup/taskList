@@ -1,122 +1,126 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import React, { useState } from "react";
+import { GiHornedHelm } from "react-icons/gi";
+import { AiOutlinePlus, AiOutlineClose } from "react-icons/ai";
+import "./index.css";
+
+interface Task {
+  text: string;
+  completed: boolean;
+  id: number;
+  date: number;
+  day: number;
+  month: number;
+}
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [tasks, setTasks] = useState<Task[]>([]);
+
+  const [input, setInput] = useState<string>("");
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const now = new Date();
+    const addTask: Task = {
+      id: Math.floor(Math.random() * 1000),
+      text: input,
+      completed: false,
+      date: now.getDate(),
+      day: now.getDay(),
+      month: now.getMonth(),
+    };
+
+    setTasks([...tasks, addTask]);
+    setInput("");
+  };
+
+  ///Delete Task
+  const deleteTask = (id: number) => {
+    let filteredTasks = tasks.filter((task) => task.id !== id);
+    setTasks(filteredTasks);
+    console.log("task deleted");
+  };
+
+  //Completed task
+  const toggleComplete = (id: number) => {
+    setTasks(
+      tasks.map((task) =>
+        task.id === id ? { ...task, completed: !task.completed } : task,
+      ),
+    );
+  };
+
+  const date = new Date();
+  console.log(date.toDateString());
+  const days = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+  ];
+  const months = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      <div className="app">
+        <div className="container">
+          <h1 className="header">
+            <GiHornedHelm /> Pacheco-powerList
+          </h1>
 
-      <div className="ticks"></div>
+          <div className="date">
+            <p>{days[date.getDay()]}</p>
+            <p>
+              {months[date.getMonth()]} {date.getDate()}, {date.getFullYear()}
+            </p>
+          </div>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+          <form onSubmit={handleSubmit}>
+            <div className="form-input">
+              <AiOutlinePlus className="icon" />
+              <input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Enter a task"
+                type="text"
+              />
+            </div>
+          </form>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+          <div>
+            {tasks.map((task) => (
+              <div
+                key={task.id}
+                onDoubleClick={() => toggleComplete(task.id)}
+                className={`task-row ${task.completed ? "completed" : ""}`}
+              >
+                <p>{task.text}</p>
+                <AiOutlineClose
+                  className="icon"
+                  onClick={() => deleteTask(task.id)}
+                />
+              </div>
+            ))}
+          </div>
+          <p>{tasks.length < 1 ? "No tasks" : `Tasks: ${tasks.length}`}</p>
+        </div>
+      </div>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
